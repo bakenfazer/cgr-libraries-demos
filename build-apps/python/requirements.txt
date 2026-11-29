@@ -1,0 +1,15 @@
+# Identical for the upstream and the Chainguard build. The index is chosen
+# by the build script, not here.
+#
+# Flask 3.1.2, Jinja2 3.1.5 and requests 2.32.5 each have a known CVE that
+# upstream fixed only in a later release. Chainguard back-ported the fixes
+# and publishes them as 3.1.2+cgr.1, 3.1.5+cgr.1 and 2.32.5+cgr.1. Those
+# satisfy the pins below, so the Chainguard build picks them up unchanged.
+attrs==26.1.0
+click==8.5.1
+Flask==3.1.2
+Jinja2==3.1.5
+packaging==26.3
+python-dateutil==4.0.0
+requests==2.32.5
+rich==15.0.0

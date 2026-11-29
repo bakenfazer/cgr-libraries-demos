@@ -1,0 +1,7 @@
+# Downloaded packages and generated output; the fetch scripts recreate them.
+upstream/*/
+chainguard/*/
+attestations/
+notes/javascript/
+notes/python/
+notes/maven/repo/

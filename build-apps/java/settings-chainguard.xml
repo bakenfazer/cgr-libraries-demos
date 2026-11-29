@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Used only by build-chainguard.sh. Sends every Maven request, plugins
+     included, to Chainguard so nothing can fall through to Maven Central.
+
+     LIB_URL, LIB_REMEDIATED_URL, LIB_USER and LIB_PASS are exported by
+     ../lib/source.sh:
+       direct  https://libraries.cgr.dev/java/ and /java-remediated/ with a
+               Chainguard token
+       proxy   your Artifactory or Nexus repository with your login there -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <mirrors>
+    <!-- Everything except the remediated repository below. -->
+    <mirror>
+      <id>chainguard</id>
+      <name>Chainguard Libraries for Java</name>
+      <mirrorOf>*,!chainguard-remediated</mirrorOf>
+      <url>${env.LIB_URL}</url>
+    </mirror>
+  </mirrors>
+  <profiles>
+    <!-- Chainguard's CVE-remediated builds (versions ending -0.cgr.N) live
+         in their own repository, listed in addition to the mirror. -->
+    <profile>
+      <id>chainguard-remediated-repo</id>
+      <repositories>
+        <repository>
+          <id>chainguard-remediated</id>
+          <url>${env.LIB_REMEDIATED_URL}</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+      </repositories>
+    </profile>
+  </profiles>
+  <servers>
+    <server>
+      <id>chainguard</id>
+      <username>${env.LIB_USER}</username>
+      <password>${env.LIB_PASS}</password>
+    </server>
+    <server>
+      <id>chainguard-remediated</id>
+      <username>${env.LIB_USER}</username>
+      <password>${env.LIB_PASS}</password>
+    </server>
+  </servers>
+</settings>

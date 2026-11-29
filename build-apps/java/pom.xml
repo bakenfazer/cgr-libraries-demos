@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.example</groupId>
+  <artifactId>libraries-demo</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <!-- This file is identical for the upstream and the Chainguard build.
+       Where the libraries come from is decided outside it: Maven Central by
+       default, or the mirror in settings-chainguard.xml. -->
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Each build script points this at its own directory so the two
+         builds sit side by side. -->
+    <demo.out>build/local</demo.out>
+    <!-- commons-io 2.11.0 is affected by CVE-2024-47554. Upstream fixed it
+         in 2.14.0 only; the chainguard-remediated profile below switches to
+         Chainguard's back-port of the fix to 2.11.0. -->
+    <commons-io.version>2.11.0</commons-io.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>33.8.0-jre</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-lang3</artifactId>
+      <version>3.22.0</version>
+    </dependency>
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <version>${commons-io.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-collections4</artifactId>
+      <version>4.6.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.22.4</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>2.15.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.20</version>
+    </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>1.6.7</version>
+    </dependency>
+    <!-- Proprietary, so Chainguard cannot rebuild it from source: with
+         upstream fallback it is passed through from Maven Central. -->
+    <dependency>
+      <groupId>com.oracle.database.jdbc</groupId>
+      <artifactId>ojdbc11</artifactId>
+      <version>23.26.0.0.0</version>
+    </dependency>
+  </dependencies>
+
+  <profiles>
+    <!-- Enabled by build-chainguard.sh with -Pchainguard-remediated. Java
+         remediations are opt-in: you ask for the -0.cgr.N version by name. -->
+    <profile>
+      <id>chainguard-remediated</id>
+      <properties>
+        <commons-io.version>2.11.0-0.cgr.2</commons-io.version>
+      </properties>
+    </profile>
+  </profiles>
+
+  <build>
+    <directory>${project.basedir}/${demo.out}/target</directory>
+    <plugins>
+      <!-- Copies every runtime jar to target/lib so they can be inspected
+           and passed to `chainctl libraries verify`. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.11.0</version>
+        <executions>
+          <execution>
+            <id>copy-libs</id>
+            <phase>package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
